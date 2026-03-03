@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试工具</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .editor-container {
+            height: 200px;
+            border: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+        .response-container {
+            height: 300px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        .tab-content {
+            padding: 15px;
+            border-left: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+            border-bottom: 1px solid #ddd;
+            border-radius: 0 0 5px 5px;
+        }
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+        }
+        .status-success {
+            color: #28a745;
+        }
+        .status-error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <h1 class="mb-4"><i class="bi bi-send"></i> API测试工具</h1>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">请求配置</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-2">
+                        <select id="method" class="form-select">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="PATCH">PATCH</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" id="url" class="form-control" placeholder="https://example.com/api/resource">
+                    </div>
+                    <div class="col-md-2">
+                        <button id="send-btn" class="btn btn-primary w-100">
+                            <i class="bi bi-send"></i> 发送
+                        </button>
+                    </div>
+                </div>
+                
+                <ul class="nav nav-tabs" id="requestTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="params-tab" data-bs-toggle="tab" data-bs-target="#params" type="button" role="tab">Query参数</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="headers-tab" data-bs-toggle="tab" data-bs-target="#headers" type="button" role="tab">请求头</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="body-tab" data-bs-toggle="tab" data-bs-target="#body" type="button" role="tab">请求体</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="requestTabsContent">
+                    <div class="tab-pane fade show active" id="params" role="tabpanel">
+                        <div id="params-container">
+                            <div class="row mb-2 param-row">
+                                <div class="col-md-5">
+                                    <input type="text" class="form-control param-key" placeholder="参数名">
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="text" class="form-control param-value" placeholder="参数值">
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-outline-danger w-100 remove-param">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="add-param" class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="bi bi-plus"></i> 添加参数
+                        </button>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="headers" role="tabpanel">
+                        <div id="headers-container">
+                            <div class="row mb-2 header-row">
+                                <div class="col-md-5">
+                                    <input type="text" class="form-control header-key" placeholder="Header名" value="Content-Type">
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="text" class="form-control header-value" placeholder="Header值" value="application/json">
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-outline-danger w-100 remove-header">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="add-header" class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="bi bi-plus"></i> 添加Header
+                        </button>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="body" role="tabpanel">
+                        <div class="mb-3">
+                            <select id="body-type" class="form-select">
+                                <option value="none">无</option>
+                                <option value="raw">Raw</option>
+                                <option value="form-data">表单数据</option>
+                                <option value="x-www-form-urlencoded">x-www-form-urlencoded</option>
+                            </select>
+                        </div>
+                        <div id="body-editor" class="editor-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">响应结果</h5>
+                <div>
+                    <span id="response-status" class="badge bg-secondary">状态码</span>
+                    <span id="response-time" class="ms-2 text-muted">0 ms</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs" id="responseTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="response-body-tab" data-bs-toggle="tab" data-bs-target="#response-body" type="button" role="tab">响应体</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="response-headers-tab" data-bs-toggle="tab" data-bs-target="#response-headers" type="button" role="tab">响应头</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="responseTabsContent">
+                    <div class="tab-pane fade show active" id="response-body" role="tabpanel">
+                        <pre id="response-body-content" class="response-container"><code class="language-json">等待请求...</code></pre>
+                    </div>
+                    <div class="tab-pane fade" id="response-headers" role="tabpanel">
+                        <pre id="response-headers-content" class="response-container">等待请求...</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.36.1/min/vs/loader.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
